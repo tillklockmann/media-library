@@ -12,10 +12,10 @@ The application is built as a single Laravel project with a Vue 3 + Inertia.js f
 
 ## Technical Context
 
-**Language/Version**: PHP 8.3+, JavaScript (ES2023) / Vue 3.4+
+**Language/Version**: PHP 8.3, 8.4, or 8.5 (Laravel 13's supported range), JavaScript (ES2023) / Vue 3.4+
 
 **Primary Dependencies**:
-- **Backend**: Laravel 11.x, Inertia.js (Laravel adapter), intervention/image v3, staudenmeir/eloquent-eager-limit + staudenmeir/laravel-adjacency-list (recursive folder tree), Laravel queue worker (database driver)
+- **Backend**: Laravel 13.x (released 2026-03-17; current major), Inertia.js (Laravel adapter), intervention/image v3, staudenmeir/eloquent-eager-limit + staudenmeir/laravel-adjacency-list (recursive folder tree), Laravel queue worker (database driver)
 - **Frontend**: Vue 3 + Vite, @inertiajs/vue3, PhotoSwipe v5 (lightbox / keyboard nav / slideshow), Tailwind CSS (utility styling — optional but conventional with Laravel/Inertia starter)
 - **Tooling**: Composer, npm, Laravel Pint (PHP formatter), PHPStan/Larastan (static analysis), ESLint + Prettier (JS/Vue), PHPUnit (backend tests), Vitest + Vue Test Utils (frontend tests)
 

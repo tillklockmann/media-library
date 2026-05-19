@@ -4,7 +4,7 @@ This guide gets a developer from a fresh clone to a running gallery in their bro
 
 ## Prerequisites
 
-- PHP **8.3+** with extensions: `gd` (or `imagick`), `sqlite3`, `mbstring`, `fileinfo`, `xml`, `curl`.
+- PHP **8.3, 8.4, or 8.5** (Laravel 13's supported range) with extensions: `gd` (or `imagick`), `sqlite3`, `mbstring`, `fileinfo`, `xml`, `curl`.
 - **Composer 2.x**.
 - **Node.js 20+** and **npm 10+**.
 - **Git**.

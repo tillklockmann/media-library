@@ -6,8 +6,10 @@ The recurring tie-breaker is the project constitution: SOLID, DRY, KISS, automat
 
 ## 1. Server-side framework
 
-- **Decision**: **Laravel 11.x** on PHP 8.3+.
-- **Rationale**: Provides batteries-included filesystem abstraction (disks for local/cloud), queues (for async thumbnail generation), form-request validation, Eloquent ORM, migrations, route model binding, CSRF, file uploads, and CLI tooling. Strong fit for a self-hosted single-user app. Laravel 11 is the current LTS-adjacent release; PHP 8.3 is stable and widely available.
+- **Decision**: **Laravel 13.x** on PHP 8.3 / 8.4 / 8.5.
+- **Rationale**: Laravel 13 is the current stable major (released 2026-03-17, bug fixes through Q3 2027, security through 2028-03-17). It provides batteries-included filesystem abstraction (disks for local/cloud), queues (for async thumbnail generation), form-request validation, Eloquent ORM, migrations, route model binding, CSRF, file uploads, and CLI tooling. Strong fit for a self-hosted single-user app.
+- **Why not Laravel 11**: security support ended 2026-03-12 — a greenfield project today must not start on a version that's already out of support.
+- **Why not Laravel 12**: still supported (bug fixes through 2026-08-13, security through 2027-02-24), so it's a safe fallback if a critical dependency lags behind on Laravel 13. As of writing, the dependencies in this project (intervention/image v3, Inertia Laravel adapter, staudenmeir adjacency-list, Pint, Larastan) all support Laravel 13, so there's no reason to drop back.
 - **Alternatives considered**:
   - *Symfony 7*: equally capable, but heavier per-feature wiring (more boilerplate for the same functionality). The user said either PHP framework is acceptable and Laravel is closer to a turnkey solution for this scope.
   - *Plain PHP*: rejected — we'd reinvent routing, validation, ORM, queue runner. Violates KISS at the project level (KISS ≠ "no frameworks"; it means avoid hand-rolling commodity infrastructure).
