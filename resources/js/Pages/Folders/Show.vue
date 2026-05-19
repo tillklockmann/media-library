@@ -1,0 +1,135 @@
+<script setup lang="ts">
+    import { Link, router } from '@inertiajs/vue3';
+    import { ref } from 'vue';
+    import AppLayout from '@/Layouts/AppLayout.vue';
+    import ThumbnailGrid from '@/components/ThumbnailGrid.vue';
+    import UploadDropzone from '@/components/UploadDropzone.vue';
+    import Lightbox from '@/components/Lightbox.vue';
+
+    type ImageEntry = {
+        id: number;
+        original_filename: string;
+        width: number | null;
+        height: number | null;
+        thumbnail_status: 'pending' | 'ready' | 'failed';
+        thumbnail_url: string | null;
+        original_url: string;
+    };
+
+    type Subfolder = { id: number; name: string; image_count: number };
+
+    const props = defineProps<{
+        folder: {
+            id: number;
+            name: string;
+            is_root: boolean;
+            parent_id: number | null;
+            breadcrumbs: Array<{ id: number; name: string }>;
+        };
+        subfolders: Subfolder[];
+        images: ImageEntry[];
+    }>();
+
+    const newFolderName = ref('');
+    const showNewFolderInput = ref(false);
+    const lightboxOpenIndex = ref<number | null>(null);
+
+    function submitNewFolder(): void {
+        if (!newFolderName.value.trim()) {
+            return;
+        }
+        router.post(
+            '/folders',
+            { parent_id: props.folder.id, name: newFolderName.value.trim() },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    newFolderName.value = '';
+                    showNewFolderInput.value = false;
+                },
+            },
+        );
+    }
+
+    function openLightbox(index: number): void {
+        lightboxOpenIndex.value = index;
+    }
+
+    function closeLightbox(): void {
+        lightboxOpenIndex.value = null;
+    }
+</script>
+
+<template>
+    <AppLayout>
+        <nav class="text-sm text-slate-600 mb-4">
+            <span v-for="(crumb, i) in folder.breadcrumbs" :key="crumb.id">
+                <Link
+                    :href="crumb.id === folder.breadcrumbs[0]?.id ? '/' : `/folders/${crumb.id}`"
+                    class="hover:underline"
+                    >{{ crumb.name }}</Link
+                >
+                <span v-if="i < folder.breadcrumbs.length - 1" class="mx-1">/</span>
+            </span>
+        </nav>
+
+        <header class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-semibold">{{ folder.is_root ? 'All folders' : folder.name }}</h1>
+            <div class="flex gap-2">
+                <button
+                    type="button"
+                    class="px-3 py-1.5 rounded bg-indigo-600 text-white text-sm hover:bg-indigo-700"
+                    @click="showNewFolderInput = !showNewFolderInput"
+                >
+                    New folder
+                </button>
+            </div>
+        </header>
+
+        <form v-if="showNewFolderInput" class="mb-6 flex gap-2" @submit.prevent="submitNewFolder">
+            <input
+                v-model="newFolderName"
+                type="text"
+                placeholder="Folder name"
+                class="border border-slate-300 rounded px-3 py-1.5 text-sm flex-1"
+                autofocus
+            />
+            <button type="submit" class="px-3 py-1.5 rounded bg-slate-900 text-white text-sm">Create</button>
+        </form>
+
+        <section v-if="subfolders.length" class="mb-8">
+            <h2 class="text-sm uppercase tracking-wide text-slate-500 mb-3">Sub-folders</h2>
+            <ul class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <li v-for="sf in subfolders" :key="sf.id">
+                    <Link
+                        :href="`/folders/${sf.id}`"
+                        class="block border border-slate-200 rounded p-3 hover:bg-white hover:shadow-sm"
+                    >
+                        <div class="font-medium truncate">{{ sf.name }}</div>
+                        <div class="text-xs text-slate-500 mt-1">{{ sf.image_count }} images</div>
+                    </Link>
+                </li>
+            </ul>
+        </section>
+
+        <section class="mb-8">
+            <UploadDropzone :folder-id="folder.id" />
+        </section>
+
+        <section v-if="images.length">
+            <h2 class="text-sm uppercase tracking-wide text-slate-500 mb-3">Images</h2>
+            <ThumbnailGrid :images="images" @open="openLightbox" />
+        </section>
+
+        <p v-else-if="!subfolders.length" class="text-slate-500 text-sm">
+            This folder is empty. Upload images or create a sub-folder to get started.
+        </p>
+
+        <Lightbox
+            v-if="lightboxOpenIndex !== null"
+            :images="images"
+            :start-index="lightboxOpenIndex"
+            @close="closeLightbox"
+        />
+    </AppLayout>
+</template>
