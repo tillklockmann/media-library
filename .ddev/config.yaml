@@ -8,6 +8,10 @@ additional_hostnames: []
 additional_fqdns: []
 omit_containers: ["db"]
 # (no `database:` block)
+
+upload_dirs:
+  - storage/app/public/originals
+  - storage/app/public/thumbnails
 use_dns_when_possible: true
 composer_version: "2"
 web_environment: []
@@ -145,7 +149,7 @@ corepack_enable: false
 # database container will be unusable. In the global configuration it is also
 # possible to omit ddev-router, but not here.
 
-# performance_mode: "global"
+performance_mode: "none"
 # DDEV offers performance optimization strategies to improve the filesystem
 # performance depending on your host system. Should be configured globally.
 #
@@ -256,6 +260,11 @@ corepack_enable: false
 #    container_port: 3000
 #    http_port: 9998
 #    https_port: 9999
+
+web_extra_daemons:
+  - name: "queue-worker"
+    command: "php artisan queue:work --tries=3 --sleep=1"
+    directory: /var/www/html
 
 #web_extra_daemons:
 #- name: "http-1"

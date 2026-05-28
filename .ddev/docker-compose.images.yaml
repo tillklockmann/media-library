@@ -1,0 +1,5 @@
+services:
+  web:
+    volumes:
+      - "${HOME}/tkm-gallery-data/originals:/var/www/html/storage/app/public/originals"
+      - "${HOME}/tkm-gallery-data/thumbnails:/var/www/html/storage/app/public/thumbnails"
