@@ -1,5 +1,4 @@
 <script setup lang="ts">
-    import { Link } from '@inertiajs/vue3';
     import { computed } from 'vue';
 
     type FolderNode = {
@@ -31,8 +30,8 @@
 <template>
     <nav class="text-sm">
         <ul>
-            <li v-for="node in tree" :key="node.id">
-                <TreeBranch :node="node" />
+            <li v-for="root in tree" :key="root.id">
+                <TreeBranch :node="root" />
             </li>
         </ul>
     </nav>

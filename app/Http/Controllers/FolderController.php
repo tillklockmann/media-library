@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFolderRequest;
+use App\Http\Requests\UpdateFolderRequest;
 use App\Models\Folder;
+use App\Services\FolderDeletionRequiresConfirmationException;
+use App\Services\FolderNameTakenException;
 use App\Services\FolderService;
+use App\Services\InvalidFolderMoveException;
+use App\Services\RootFolderImmutableException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class FolderController
 {
@@ -73,5 +81,59 @@ class FolderController
         $created = $service->create($parent, (string) $request->string('name'));
 
         return redirect()->route('folders.show', $created)->with('success', "Created folder '{$created->name}'.");
+    }
+
+    public function update(UpdateFolderRequest $request, Folder $folder, FolderService $service): RedirectResponse
+    {
+        if ($folder->is_root) {
+            throw new HttpException(403, 'The root folder cannot be renamed or moved.');
+        }
+
+        try {
+            if ($request->has('parent_id')) {
+                $newParent = Folder::query()->findOrFail($request->integer('parent_id'));
+                $service->move($folder, $newParent);
+            }
+
+            if ($request->has('name')) {
+                $service->rename($folder, (string) $request->string('name'));
+            }
+        } catch (FolderNameTakenException $e) {
+            throw ValidationException::withMessages(['name' => $e->getMessage()]);
+        } catch (InvalidFolderMoveException $e) {
+            throw ValidationException::withMessages(['parent_id' => $e->getMessage()]);
+        } catch (RootFolderImmutableException $e) {
+            throw new HttpException(403, $e->getMessage());
+        }
+
+        return redirect()
+            ->route('folders.show', $folder)
+            ->with('success', "Folder '{$folder->name}' updated.");
+    }
+
+    public function destroy(Request $request, Folder $folder, FolderService $service): RedirectResponse
+    {
+        if ($folder->is_root) {
+            throw new HttpException(403, 'The root folder cannot be deleted.');
+        }
+
+        $confirm = $request->boolean('confirm');
+        $parentId = $folder->parent_id;
+
+        try {
+            $service->delete($folder, $confirm);
+        } catch (FolderDeletionRequiresConfirmationException $e) {
+            throw ValidationException::withMessages(['confirm' => $e->getMessage()]);
+        } catch (RootFolderImmutableException $e) {
+            throw new HttpException(403, $e->getMessage());
+        }
+
+        $parent = $parentId
+            ? Folder::query()->find($parentId)
+            : Folder::query()->where('is_root', true)->first();
+
+        return redirect()
+            ->route('folders.show', $parent)
+            ->with('success', 'Folder deleted.');
     }
 }

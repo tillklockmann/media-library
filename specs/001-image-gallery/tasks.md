@@ -28,16 +28,16 @@ Single Laravel project at the repository root (per plan.md "Structure Decision")
 
 **Purpose**: Bring up an empty Laravel + Vue 3 + Inertia project with linting, formatting, static analysis, CI, and the storage symlink.
 
-- [ ] T001 Bootstrap Laravel 13 into the repo root: run `composer create-project laravel/laravel:^13.0 tmp-laravel && rsync -a tmp-laravel/ ./ && rm -rf tmp-laravel`, preserving existing `CLAUDE.md`, `.specify/`, `.claude/`, and `specs/`. Commit `composer.json`, `composer.lock`, `artisan`, `bootstrap/`, `app/` (default skeleton), `config/`, `routes/`, `tests/` (default), `.env.example`. Update `.gitignore` if needed.
-- [ ] T002 [P] Install Inertia.js server adapter and starter scaffolding (verify the adapter version declares `laravel/framework ^13.0` support): `composer require inertiajs/inertia-laravel`, then `npm install @inertiajs/vue3 vue@^3.4 @vitejs/plugin-vue vite` and configure `vite.config.ts` for Laravel + Vue. Wire `resources/views/app.blade.php` with `@inertia` and `resources/js/app.ts` with `createInertiaApp`.
-- [ ] T003 [P] Install backend libraries identified in `research.md`: `composer require intervention/image staudenmeir/eloquent-eager-limit staudenmeir/laravel-adjacency-list` and register the Intervention service provider/config in `config/image.php`.
-- [ ] T004 [P] Install frontend libraries: `npm install photoswipe@^5 tailwindcss postcss autoprefixer` and configure Tailwind via `tailwind.config.js` + `postcss.config.js` + `resources/css/app.css`.
-- [ ] T005 [P] Configure Laravel Pint at `pint.json` (laravel preset) and add `composer.json` scripts: `"pint": "pint"`, `"pint:check": "pint --test"`.
-- [ ] T006 [P] Configure Larastan at `phpstan.neon` (level 6, paths: `app`, `database`, `tests`). Add composer script `"stan": "phpstan analyse"`.
-- [ ] T007 [P] Configure ESLint + Prettier for Vue 3 + TypeScript: add `.eslintrc.cjs`, `.prettierrc`, and npm scripts `"lint": "eslint . --max-warnings=0"`, `"format:check": "prettier --check ."`, `"format": "prettier --write ."`.
-- [ ] T008 [P] Install Vitest + @vue/test-utils + jsdom for frontend tests: `npm install -D vitest @vue/test-utils jsdom @testing-library/vue`. Add `vitest.config.ts` and npm script `"test": "vitest run"`.
-- [ ] T009 [P] Add CI workflow at `.github/workflows/ci.yml` running, in this order: `composer install`, `npm ci`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `php artisan test`, `npm run lint`, `npm run format:check`, `npm run test`. Required for merge per Constitution Principle I & V.
-- [ ] T010 Configure SQLite as the default DB: copy `.env.example` to `.env`, set `DB_CONNECTION=sqlite`, run `touch database/database.sqlite`, `php artisan key:generate`, and `php artisan storage:link`.
+- [X] T001 Bootstrap Laravel 13 into the repo root: run `composer create-project laravel/laravel:^13.0 tmp-laravel && rsync -a tmp-laravel/ ./ && rm -rf tmp-laravel`, preserving existing `CLAUDE.md`, `.specify/`, `.claude/`, and `specs/`. Commit `composer.json`, `composer.lock`, `artisan`, `bootstrap/`, `app/` (default skeleton), `config/`, `routes/`, `tests/` (default), `.env.example`. Update `.gitignore` if needed.
+- [X] T002 [P] Install Inertia.js server adapter and starter scaffolding (verify the adapter version declares `laravel/framework ^13.0` support): `composer require inertiajs/inertia-laravel`, then `npm install @inertiajs/vue3 vue@^3.4 @vitejs/plugin-vue vite` and configure `vite.config.ts` for Laravel + Vue. Wire `resources/views/app.blade.php` with `@inertia` and `resources/js/app.ts` with `createInertiaApp`.
+- [X] T003 [P] Install backend libraries identified in `research.md`: `composer require intervention/image staudenmeir/eloquent-eager-limit staudenmeir/laravel-adjacency-list` and register the Intervention service provider/config in `config/image.php`.
+- [X] T004 [P] Install frontend libraries: `npm install photoswipe@^5 tailwindcss postcss autoprefixer` and configure Tailwind via `tailwind.config.js` + `postcss.config.js` + `resources/css/app.css`.
+- [X] T005 [P] Configure Laravel Pint at `pint.json` (laravel preset) and add `composer.json` scripts: `"pint": "pint"`, `"pint:check": "pint --test"`.
+- [X] T006 [P] Configure Larastan at `phpstan.neon` (level 6, paths: `app`, `database`, `tests`). Add composer script `"stan": "phpstan analyse"`.
+- [X] T007 [P] Configure ESLint + Prettier for Vue 3 + TypeScript: add `.eslintrc.cjs`, `.prettierrc`, and npm scripts `"lint": "eslint . --max-warnings=0"`, `"format:check": "prettier --check ."`, `"format": "prettier --write ."`.
+- [X] T008 [P] Install Vitest + @vue/test-utils + jsdom for frontend tests: `npm install -D vitest @vue/test-utils jsdom @testing-library/vue`. Add `vitest.config.ts` and npm script `"test": "vitest run"`.
+- [X] T009 [P] Add CI workflow at `.github/workflows/ci.yml` running, in this order: `composer install`, `npm ci`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, `php artisan test`, `npm run lint`, `npm run format:check`, `npm run test`. Required for merge per Constitution Principle I & V.
+- [X] T010 Configure SQLite as the default DB: copy `.env.example` to `.env`, set `DB_CONNECTION=sqlite`, run `touch database/database.sqlite`, `php artisan key:generate`, and `php artisan storage:link`.
 
 ---
 
@@ -47,19 +47,19 @@ Single Laravel project at the repository root (per plan.md "Structure Decision")
 
 **⚠️ CRITICAL**: No user story work begins until this phase is complete.
 
-- [ ] T011 Publish queue tables and enable database queue driver: `php artisan queue:table && php artisan queue:failed-table && php artisan migrate`. Set `QUEUE_CONNECTION=database` in `.env`.
-- [ ] T012 [P] Migration `database/migrations/2026_05_19_000001_create_folders_table.php`: `id`, `parent_id` (nullable FK self-cascade), `name` (string 255), `is_root` (boolean default false), unique index `(parent_id, name)`, index `(parent_id)`.
-- [ ] T013 [P] Migration `database/migrations/2026_05_19_000002_create_images_table.php`: `id`, `folder_id` (FK cascade), `original_filename`, `stored_filename`, `mime_type`, `byte_size`, `width` (nullable uint), `height` (nullable uint), `thumbnail_status` (enum), `thumbnail_stored_at` (nullable ts), `uploaded_at`, index `(folder_id, uploaded_at DESC)`, index `(thumbnail_status)`.
-- [ ] T014 [P] Migration `database/migrations/2026_05_19_000003_create_image_lists_table.php`: `id`, `name` (unique).
-- [ ] T015 [P] Migration `database/migrations/2026_05_19_000004_create_image_list_items_table.php`: `id`, `image_list_id` (FK cascade), `image_id` (FK cascade), `position` (uint), unique `(image_list_id, image_id)`, index `(image_list_id, position)`.
-- [ ] T016 [P] `app/Models/Folder.php` using Staudenmeir `HasRecursiveRelationships`; relations: `parent()`, `children()`, `images()`; scope `whereSibling(parent, name)`.
-- [ ] T017 [P] `app/Models/Image.php` with `folder()`, `lists()` (belongsToMany via `image_list_items`), enum cast for `thumbnail_status`.
-- [ ] T018 [P] `app/Models/ImageList.php` with `items()`, `images()` (belongsToMany via `image_list_items` with `position` pivot).
-- [ ] T019 [P] `app/Models/ImageListItem.php` (pivot model) with `imageList()`, `image()`.
-- [ ] T020 Seeder `database/seeders/RootFolderSeeder.php` inserts the single root row (`parent_id=null`, `name='/'`, `is_root=true`); register in `DatabaseSeeder.php`. Run `php artisan migrate --seed`.
-- [ ] T021 [P] Inertia shared props: register `HandleInertiaRequests` middleware (config flash + folder_tree shared prop). Edit `bootstrap/app.php` and `app/Http/Middleware/HandleInertiaRequests.php`.
-- [ ] T022 [P] Inertia bootstrap on the client: `resources/js/app.ts` wires `createInertiaApp` with the Vue 3 plugin, default layout, and `resources/views/app.blade.php` root template includes `@vite(['resources/css/app.css','resources/js/app.ts'])`.
-- [ ] T023 [P] App shell layout `resources/js/Layouts/AppLayout.vue`: header, folder-tree sidebar slot, main content slot, flash banner. (FolderTree component itself is built in US1.)
+- [X] T011 Publish queue tables and enable database queue driver: `php artisan queue:table && php artisan queue:failed-table && php artisan migrate`. Set `QUEUE_CONNECTION=database` in `.env`.
+- [X] T012 [P] Migration `database/migrations/2026_05_19_000001_create_folders_table.php`: `id`, `parent_id` (nullable FK self-cascade), `name` (string 255), `is_root` (boolean default false), unique index `(parent_id, name)`, index `(parent_id)`.
+- [X] T013 [P] Migration `database/migrations/2026_05_19_000002_create_images_table.php`: `id`, `folder_id` (FK cascade), `original_filename`, `stored_filename`, `mime_type`, `byte_size`, `width` (nullable uint), `height` (nullable uint), `thumbnail_status` (enum), `thumbnail_stored_at` (nullable ts), `uploaded_at`, index `(folder_id, uploaded_at DESC)`, index `(thumbnail_status)`.
+- [X] T014 [P] Migration `database/migrations/2026_05_19_000003_create_image_lists_table.php`: `id`, `name` (unique).
+- [X] T015 [P] Migration `database/migrations/2026_05_19_000004_create_image_list_items_table.php`: `id`, `image_list_id` (FK cascade), `image_id` (FK cascade), `position` (uint), unique `(image_list_id, image_id)`, index `(image_list_id, position)`.
+- [X] T016 [P] `app/Models/Folder.php` using Staudenmeir `HasRecursiveRelationships`; relations: `parent()`, `children()`, `images()`; scope `whereSibling(parent, name)`.
+- [X] T017 [P] `app/Models/Image.php` with `folder()`, `lists()` (belongsToMany via `image_list_items`), enum cast for `thumbnail_status`.
+- [X] T018 [P] `app/Models/ImageList.php` with `items()`, `images()` (belongsToMany via `image_list_items` with `position` pivot).
+- [X] T019 [P] `app/Models/ImageListItem.php` (pivot model) with `imageList()`, `image()`.
+- [X] T020 Seeder `database/seeders/RootFolderSeeder.php` inserts the single root row (`parent_id=null`, `name='/'`, `is_root=true`); register in `DatabaseSeeder.php`. Run `php artisan migrate --seed`.
+- [X] T021 [P] Inertia shared props: register `HandleInertiaRequests` middleware (config flash + folder_tree shared prop). Edit `bootstrap/app.php` and `app/Http/Middleware/HandleInertiaRequests.php`.
+- [X] T022 [P] Inertia bootstrap on the client: `resources/js/app.ts` wires `createInertiaApp` with the Vue 3 plugin, default layout, and `resources/views/app.blade.php` root template includes `@vite(['resources/css/app.css','resources/js/app.ts'])`.
+- [X] T023 [P] App shell layout `resources/js/Layouts/AppLayout.vue`: header, folder-tree sidebar slot, main content slot, flash banner. (FolderTree component itself is built in US1.)
 
 **Checkpoint**: Schema migrated and seeded, models exist, queue runs, Inertia renders an empty layout. User story phases can now begin.
 
@@ -73,27 +73,27 @@ Single Laravel project at the repository root (per plan.md "Structure Decision")
 
 ### Tests for User Story 1 ⚠️ Write first; expect them to FAIL before implementation
 
-- [ ] T024 [P] [US1] Feature test `tests/Feature/FolderCrudTest.php`: create root child, create sub-folder, reject duplicate sibling name, reject root rename.
-- [ ] T025 [P] [US1] Feature test `tests/Feature/ImageUploadTest.php`: happy upload (jpg/png), reject `.txt`, reject 30 MB file, two files with same original name both stored, `thumbnail_status` transitions `pending → ready` after `Bus::fake()` job runs.
-- [ ] T026 [P] [US1] Unit test `tests/Unit/ThumbnailGeneratorTest.php`: generate thumb from a fixture JPEG ≤400 px on longest edge, preserves aspect ratio; failure on a corrupt blob raises a specific exception.
-- [ ] T027 [P] [US1] Unit test `tests/Unit/FolderServiceTest.php`: create child of parent; sibling name collision throws `FolderNameTakenException`.
+- [X] T024 [P] [US1] Feature test `tests/Feature/FolderCrudTest.php`: create root child, create sub-folder, reject duplicate sibling name, reject root rename.
+- [X] T025 [P] [US1] Feature test `tests/Feature/ImageUploadTest.php`: happy upload (jpg/png), reject `.txt`, reject 30 MB file, two files with same original name both stored, `thumbnail_status` transitions `pending → ready` after `Bus::fake()` job runs.
+- [X] T026 [P] [US1] Unit test `tests/Unit/ThumbnailGeneratorTest.php`: generate thumb from a fixture JPEG ≤400 px on longest edge, preserves aspect ratio; failure on a corrupt blob raises a specific exception.
+- [X] T027 [P] [US1] Unit test `tests/Unit/FolderServiceTest.php`: create child of parent; sibling name collision throws `FolderNameTakenException`.
 
 ### Implementation for User Story 1
 
-- [ ] T028 [US1] `app/Http/Requests/StoreFolderRequest.php` — rules per `contracts/routes.md` (parent_id exists; name max 255, no slashes; unique within sibling set).
-- [ ] T029 [US1] `app/Http/Requests/UploadImagesRequest.php` — `images: required|array|min:1`; `images.*: file|mimes:jpeg,png,gif,webp|max:25600`.
-- [ ] T030 [US1] `app/Services/FolderService.php::create(Folder $parent, string $name)` — persist + return; throw on collision.
-- [ ] T031 [P] [US1] `app/Services/Thumbnails/ThumbnailGenerator.php` — interface (`generate(string $sourcePath, string $destinationPath, int $maxEdgePx): void`).
-- [ ] T032 [P] [US1] `app/Services/Thumbnails/InterventionThumbnailGenerator.php` — implementation using Intervention v3; bind interface in `app/Providers/AppServiceProvider.php`.
-- [ ] T033 [US1] `app/Jobs/GenerateThumbnail.php` — queued, idempotent; on success writes `storage/app/public/thumbnails/<image-id>.jpg`, sets `thumbnail_status='ready'`, `thumbnail_stored_at=now()`, populates `width`/`height` if not already set; on permanent failure sets `thumbnail_status='failed'` (FR-011).
-- [ ] T034 [US1] `app/Services/ImageService.php::upload(Folder $folder, UploadedFile[] $files)` — for each file: persist `Image` row (status=pending), move file to `storage/app/public/originals/<image-id>.<ext>`, dispatch `GenerateThumbnail`.
-- [ ] T035 [US1] `app/Http/Controllers/FolderController.php` — `root()` (redirect to root folder show), `show(Folder $folder)` (returns Inertia `Folders/Show` with props per `contracts/inertia-props.md`), `store(StoreFolderRequest $r)`.
-- [ ] T036 [US1] `app/Http/Controllers/ImageController.php` — `store(Folder $folder, UploadImagesRequest $r, ImageService $svc)`, `status(Image $image)` returning JSON per contract.
-- [ ] T037 [US1] Routes in `routes/web.php`: `GET /`, `GET /folders/{folder}`, `POST /folders`, `POST /folders/{folder}/images`, `GET /images/{image}/status`. Register route model binding for `Folder` and `Image`.
-- [ ] T038 [US1] Page `resources/js/Pages/Folders/Show.vue` — breadcrumbs, sub-folder cards (with image_count badge), thumbnail grid, "New folder" action, "Upload images" action; reads typed props from `contracts/inertia-props.md`.
-- [ ] T039 [P] [US1] Component `resources/js/components/FolderTree.vue` — render the shared `folder_tree` prop in the sidebar, expand/collapse, link to folder show.
-- [ ] T040 [P] [US1] Component `resources/js/components/ThumbnailGrid.vue` — grid with lazy-loaded `<img>` tags, pending placeholder + polling of `/images/{id}/status` every 2 s until `ready` or `failed`, failed-state badge.
-- [ ] T041 [P] [US1] Component `resources/js/components/UploadDropzone.vue` — drag-drop + multi-file input, posts to `images.store` with progress per file, partial success allowed.
+- [X] T028 [US1] `app/Http/Requests/StoreFolderRequest.php` — rules per `contracts/routes.md` (parent_id exists; name max 255, no slashes; unique within sibling set).
+- [X] T029 [US1] `app/Http/Requests/UploadImagesRequest.php` — `images: required|array|min:1`; `images.*: file|mimes:jpeg,png,gif,webp|max:25600`.
+- [X] T030 [US1] `app/Services/FolderService.php::create(Folder $parent, string $name)` — persist + return; throw on collision.
+- [X] T031 [P] [US1] `app/Services/Thumbnails/ThumbnailGenerator.php` — interface (`generate(string $sourcePath, string $destinationPath, int $maxEdgePx): void`).
+- [X] T032 [P] [US1] `app/Services/Thumbnails/InterventionThumbnailGenerator.php` — implementation using Intervention v3; bind interface in `app/Providers/AppServiceProvider.php`.
+- [X] T033 [US1] `app/Jobs/GenerateThumbnail.php` — queued, idempotent; on success writes `storage/app/public/thumbnails/<image-id>.jpg`, sets `thumbnail_status='ready'`, `thumbnail_stored_at=now()`, populates `width`/`height` if not already set; on permanent failure sets `thumbnail_status='failed'` (FR-011).
+- [X] T034 [US1] `app/Services/ImageService.php::upload(Folder $folder, UploadedFile[] $files)` — for each file: persist `Image` row (status=pending), move file to `storage/app/public/originals/<image-id>.<ext>`, dispatch `GenerateThumbnail`.
+- [X] T035 [US1] `app/Http/Controllers/FolderController.php` — `root()` (redirect to root folder show), `show(Folder $folder)` (returns Inertia `Folders/Show` with props per `contracts/inertia-props.md`), `store(StoreFolderRequest $r)`.
+- [X] T036 [US1] `app/Http/Controllers/ImageController.php` — `store(Folder $folder, UploadImagesRequest $r, ImageService $svc)`, `status(Image $image)` returning JSON per contract.
+- [X] T037 [US1] Routes in `routes/web.php`: `GET /`, `GET /folders/{folder}`, `POST /folders`, `POST /folders/{folder}/images`, `GET /images/{image}/status`. Register route model binding for `Folder` and `Image`.
+- [X] T038 [US1] Page `resources/js/Pages/Folders/Show.vue` — breadcrumbs, sub-folder cards (with image_count badge), thumbnail grid, "New folder" action, "Upload images" action; reads typed props from `contracts/inertia-props.md`.
+- [X] T039 [P] [US1] Component `resources/js/components/FolderTree.vue` — render the shared `folder_tree` prop in the sidebar, expand/collapse, link to folder show.
+- [X] T040 [P] [US1] Component `resources/js/components/ThumbnailGrid.vue` — grid with lazy-loaded `<img>` tags, pending placeholder + polling of `/images/{id}/status` every 2 s until `ready` or `failed`, failed-state badge.
+- [X] T041 [P] [US1] Component `resources/js/components/UploadDropzone.vue` — drag-drop + multi-file input, posts to `images.store` with progress per file, partial success allowed.
 
 **Checkpoint**: User Story 1 ships. Folders can be created, images uploaded, thumbnails appear after queue work. Tests in T024–T027 are green.
 
@@ -107,15 +107,15 @@ Single Laravel project at the repository root (per plan.md "Structure Decision")
 
 ### Tests for User Story 2 ⚠️ Write first; expect them to FAIL
 
-- [ ] T042 [P] [US2] Vitest `tests/Frontend/Lightbox.spec.ts` — arrow-right advances index, arrow-left retreats, wrap from last → first, Escape closes (emits `close`).
-- [ ] T043 [P] [US2] Vitest `tests/Frontend/Slideshow.spec.ts` — starting the slideshow advances at the configured interval (use `vi.useFakeTimers`), pause halts the timer, resume continues, stopping resets state.
+- [X] T042 [P] [US2] Vitest `tests/Frontend/Lightbox.spec.ts` — arrow-right advances index, arrow-left retreats, wrap from last → first, Escape closes (emits `close`).
+- [X] T043 [P] [US2] Vitest `tests/Frontend/Slideshow.spec.ts` — starting the slideshow advances at the configured interval (use `vi.useFakeTimers`), pause halts the timer, resume continues, stopping resets state.
 
 ### Implementation for User Story 2
 
-- [ ] T044 [US2] `resources/js/lib/photoswipe.ts` — thin helper that imports PhotoSwipe, configures arrow-key nav and slideshow autoplay interval (default 4 s, configurable), exposes `openLightbox(slides, startIndex)`.
-- [ ] T045 [US2] Component `resources/js/components/Lightbox.vue` — Vue wrapper that maps the folder/list images (excluding `pending`/`failed`) to PhotoSwipe slides (per `PhotoSwipeSlide` contract), opens the lightbox on click, emits `close` for parent-side cleanup.
-- [ ] T046 [US2] Integrate `Lightbox` into `Folders/Show.vue` — clicking a thumbnail opens the lightbox with the current folder's ready images, starting at the clicked index. Slideshow controls visible in the PhotoSwipe UI bar.
-- [ ] T047 [US2] Pre-load adjacent images: in `Lightbox.vue`, hint browser via `<link rel="prefetch">` or in-memory `Image()` for the slides at `current ± 1` to satisfy SC-004 (< 200 ms advance).
+- [X] T044 [US2] `resources/js/lib/photoswipe.ts` — thin helper that imports PhotoSwipe, configures arrow-key nav and slideshow autoplay interval (default 4 s, configurable), exposes `openLightbox(slides, startIndex)`.
+- [X] T045 [US2] Component `resources/js/components/Lightbox.vue` — Vue wrapper that maps the folder/list images (excluding `pending`/`failed`) to PhotoSwipe slides (per `PhotoSwipeSlide` contract), opens the lightbox on click, emits `close` for parent-side cleanup.
+- [X] T046 [US2] Integrate `Lightbox` into `Folders/Show.vue` — clicking a thumbnail opens the lightbox with the current folder's ready images, starting at the clicked index. Slideshow controls visible in the PhotoSwipe UI bar.
+- [X] T047 [US2] Pre-load adjacent images: in `Lightbox.vue`, hint browser via `<link rel="prefetch">` or in-memory `Image()` for the slides at `current ± 1` to satisfy SC-004 (< 200 ms advance).
 
 **Checkpoint** — MVP complete. The two P1 stories together deliver "create folders, upload, view originals with keyboard + slideshow". Demo-able.
 
